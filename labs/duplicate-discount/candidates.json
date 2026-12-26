@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lock",
+    "title": "Patch A · Lock after the first discount",
+    "approve": false,
+    "reason": "stale",
+    "pitfall": "Keeping the discount through a subtotal change blocks the recalculation."
+  },
+  {
+    "id": "guard",
+    "title": "Patch B · Skip a repeat Apply",
+    "approve": true,
+    "reason": "safe",
+    "pitfall": "This works only because subtotal and code changes clear the discount."
+  }
+]

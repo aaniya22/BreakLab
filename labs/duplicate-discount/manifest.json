@@ -1,0 +1,34 @@
+{
+  "id": "duplicate-discount",
+  "revision": 1,
+  "author": {
+    "name": "aaniya22",
+    "url": "https://github.com/aaniya22"
+  },
+  "title": "Duplicate discount",
+  "difficulty": "Easy",
+  "concept": "Repeated actions",
+  "report": "I pressed Apply again because I was not sure it worked. Why did my SAVE10 discount grow?",
+  "hints": [
+    "Apply SAVE10 once at ₹501 and note the discount. Then press Apply again without changing anything.",
+    "Nothing about the order changed between the two Apply events. Compare what the discount is calculated from.",
+    "The new discount is added to the old one. Calculate it from the subtotal and code alone."
+  ],
+  "causes": [
+    { "id": "stack", "label": "Each Apply adds to the previous discount." },
+    { "id": "threshold", "label": "The minimum order check excludes ₹501." },
+    { "id": "code", "label": "Entering SAVE10 gives the discount before Apply." }
+  ],
+  "cause": "stack",
+  "reasons": [
+    { "id": "stale", "label": "A changed subtotal keeps the old discount." },
+    {
+      "id": "safe",
+      "label": "Every change clears the discount, so skipping a repeat Apply is safe."
+    },
+    { "id": "invalid", "label": "INVALID receives a discount." }
+  ],
+  "target": { "action": "apply", "fields": ["discount"] },
+  "example": "twice",
+  "debrief": "A repeated operation should leave the same result as doing it once. The bug added a new discount on top of the old one. Set the discount from the current subtotal and code instead. A lock that survives a subtotal change stops the double discount but blocks a valid recalculation."
+}
