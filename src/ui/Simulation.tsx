@@ -131,6 +131,10 @@ export function Simulation({
     </>
   );
 }
+function spoken(value: string | number, format: string) {
+  if (value === "") return "empty";
+  return format === "rupees" ? `${value} rupees` : String(value);
+}
 export function Evidence({
   lab,
   actions,
@@ -150,15 +154,27 @@ export function Evidence({
             <b>
               {i + 1}. {actionLabel(lab, actions, i)}
             </b>
-            {lab.view.fields.map((f) => (
-              <span key={f.path}>
-                {f.label}{" "}
-                <code>
-                  {JSON.stringify(before[f.path])} →{" "}
-                  {JSON.stringify(after[f.path])}
-                </code>
-              </span>
-            ))}
+            {lab.view.fields.map((f) => {
+              const from = spoken(before[f.path], f.format),
+                to = spoken(after[f.path], f.format);
+              return (
+                <span key={f.path}>
+                  <span aria-hidden="true">
+                    {f.label}{" "}
+                    <code>
+                      {JSON.stringify(before[f.path])} →{" "}
+                      {JSON.stringify(after[f.path])}
+                    </code>
+                  </span>
+                  <span className={s.sr}>
+                    {f.label}{" "}
+                    {from === to
+                      ? `unchanged at ${to}.`
+                      : `changed from ${from} to ${to}.`}
+                  </span>
+                </span>
+              );
+            })}
           </li>
         );
       })}
