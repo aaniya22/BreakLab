@@ -538,11 +538,33 @@ pre {
   font-size: 14px;
   font-weight: 600;
 }
-.diff pre {
-  background: #fff1ea;
+.diff ol {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.diff li {
+  display: grid;
+  grid-template-columns: 24px 24px 64px minmax(0, 1fr);
+  gap: 6px;
+  padding: 2px 8px;
+  font-weight: 400;
+}
+.diff code {
   white-space: pre-wrap;
 }
-.diff div + div pre {
+@media (max-width: 620px) {
+  .diff code {
+    grid-column: 1 / -1;
+  }
+}
+.diff .removed {
+  background: #fff1ea;
+}
+.diff .added {
   background: #ebf9ef;
 }
 .sr {

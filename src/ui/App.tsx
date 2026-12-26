@@ -16,6 +16,9 @@ import { Art } from "./Art";
 import { actionLabel } from "./Simulation";
 import { Workbench } from "./Workbench";
 import s from "./App.module.css";
+import { diffLines, hunks } from "./diff";
+
+const labels = { same: "", removed: "Removed", added: "Added" };
 
 const repo = "https://github.com/d1vyom/BreakLab";
 const order = ["vanishing-cart", "coupon-boundary", "stale-search"];
@@ -154,26 +157,34 @@ function Library() {
   );
 }
 export function Diff({ lab, source }: { lab: Lab; source: string }) {
-  const old = lab.original.trimEnd().split("\n"),
-    updated = source.trimEnd().split("\n");
-  while (old.length && old[0] === updated[0]) {
-    old.shift();
-    updated.shift();
-  }
-  while (old.length && old.at(-1) === updated.at(-1)) {
-    old.pop();
-    updated.pop();
-  }
+  const groups = hunks(diffLines(lab.original, source));
+  if (!groups.length)
+    return <p className={s.diff}>No changes from the original code.</p>;
   return (
     <div className={s.diff}>
-      <div>
-        <span>Removed</span>
-        <pre>{old.join("\n") || "—"}</pre>
-      </div>
-      <div>
-        <span>Added</span>
-        <pre>{updated.join("\n") || "—"}</pre>
-      </div>
+      {groups.map((lines, i) => (
+        <div key={i} role="group" aria-label={`Change ${i + 1}`}>
+          <span>
+            Change {i + 1} of {groups.length}
+          </span>
+          <ol>
+            {lines.map((l, j) => (
+              <li key={j} className={s[l.type]}>
+                <span>
+                  {l.oldLine && <span className={s.sr}>Original line </span>}
+                  {l.oldLine}
+                </span>
+                <span>
+                  {l.newLine && <span className={s.sr}>Patched line </span>}
+                  {l.newLine}
+                </span>
+                <b>{labels[l.type]}</b>
+                <code>{l.text}</code>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
     </div>
   );
 }
