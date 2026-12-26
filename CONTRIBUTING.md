@@ -30,6 +30,8 @@ Copy [vanishing-cart](labs/vanishing-cart) to a new folder under `labs/`. Use a 
 4. [candidates.json](labs/vanishing-cart/candidates.json) pairs each patch ID with its verdict, reason ID and teaching point. Each of the one to six candidates needs a matching source file, such as [seed.js](labs/vanishing-cart/seed.js). This patch restores one notebook regardless of what was saved.
 5. [fixtures.json](labs/vanishing-cart/fixtures.json) contains 2–15 cases with 1–20 actions each. Hand-write the full expected state after every action. Provide outcomes for the original and every candidate. Use `"pass"` for full agreement or record the first mismatch with its one-based step, field path and actual wrong value.
 
+Shop views can opt into single-unit removal with a control such as `{"label":"Remove pencil","action":{"type":"remove","sku":"pencil"}}`. Use `notebook` or `pencil` and declare each control separately. At zero, leave both cart and saved quantities unchanged. Otherwise decrement only the chosen quantity and save the updated cart. See [remove-cart](labs/remove-cart) for a reload example and a two-unit counterexample.
+
 For example, adding two notebooks then reloading should leave two in both the visible and saved cart. The third action distinguishes both faulty implementations.
 
 ```json
@@ -48,6 +50,38 @@ Run the focused audit with your folder ID in place of `vanishing-cart`. Confirm 
 ```sh
 npm test -- src/content/catalog.test.ts -t "audit lab vanishing-cart$"
 ```
+
+A broken lesson stops the run with the file and field to fix. For example, `"format": "euros"` in the first field of `view.json` reports:
+
+```text
+labs/vanishing-cart/view.json: fields[0].format: Invalid option: expected one of "quantity"|"rupees"|"first"
+```
+
+Positions count from zero, so `fields[0]` is the first field. Search for the wrong value, correct it and run the audit again.
+
+macOS, Linux or Git Bash:
+
+```sh
+grep -n '"format"' labs/vanishing-cart/view.json
+npm test -- src/content/catalog.test.ts -t "audit lab vanishing-cart$"
+```
+
+Windows PowerShell:
+
+```powershell
+Select-String -Path labs\vanishing-cart\view.json -Pattern '"format"'
+npm test -- src/content/catalog.test.ts -t 'audit lab vanishing-cart$'
+```
+
+To see which fixtures distinguish each patch from the reference, run the local report with your lab ID.
+
+```sh
+npm run report -- coupon-boundary
+```
+
+The command runs the same bounded QuickJS audit before printing the table. Each cell shows `pass` or the first mismatching event, counted from 1. For example, `below` and `change` catch the `lower` patch at events 2 and 5. They share a pass/fail pattern even though the events differ. These groups are informational. A patch with `none` under distinguishing fixtures matches the reference on every fixture.
+
+An unknown ID, invalid lesson, reference mismatch or execution error stops the report with a nonzero exit status. All folders must parse during catalog discovery.
 
 For behavior changes, first agree on the expected result and write a regression test. Watch it fail for the intended reason, make the smallest repair, then refactor and run [all checks](README.md#check-your-changes). Play all four roles from direct links and check the debrief. Verify keyboard navigation and a narrow viewport for UI work.
 
