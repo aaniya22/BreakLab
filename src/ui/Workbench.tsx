@@ -92,6 +92,16 @@ export function Workbench({
   function report(message: string) {
     setOutcome({ passed: false, message });
   }
+  function downloadDraft() {
+    const url = URL.createObjectURL(
+      new Blob([p.source], { type: "text/javascript;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = lab.id + ".js";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url));
+  }
   async function execute(job: () => Promise<void>) {
     clear();
     try {
@@ -608,6 +618,9 @@ export function Workbench({
                   }
                 >
                   Restore original
+                </button>
+                <button type="button" onClick={downloadDraft}>
+                  Download draft
                 </button>
                 {staleDraft && (
                   <button
