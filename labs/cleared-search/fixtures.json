@@ -1,0 +1,89 @@
+[
+  {
+    "id": "cleared",
+    "title": "Reply arrives after Clear",
+    "actions": [
+      { "type": "search", "id": 1, "query": "ca" },
+      { "type": "clear" },
+      { "type": "deliver", "id": 1 }
+    ],
+    "expected": [
+      { "query": "ca", "latest": 1, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "", "latest": null, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "", "latest": null, "pending": [], "results": [] }
+    ],
+    "outcomes": { "original": { "step": 3, "path": "results", "value": ["ca #1"] }, "text": "pass", "both": "pass" }
+  },
+  {
+    "id": "normal",
+    "title": "One request at a time",
+    "actions": [
+      { "type": "search", "id": 1, "query": "ca" },
+      { "type": "deliver", "id": 1 },
+      { "type": "search", "id": 2, "query": "cat" },
+      { "type": "deliver", "id": 2 }
+    ],
+    "expected": [
+      { "query": "ca", "latest": 1, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "ca", "latest": 1, "pending": [], "results": ["ca #1"] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 2, "query": "cat" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [], "results": ["cat #2"] }
+    ],
+    "outcomes": { "original": "pass", "text": "pass", "both": "pass" }
+  },
+  {
+    "id": "reversed",
+    "title": "Newest reply first",
+    "actions": [
+      { "type": "search", "id": 1, "query": "ca" },
+      { "type": "search", "id": 2, "query": "cat" },
+      { "type": "deliver", "id": 2 },
+      { "type": "deliver", "id": 1 }
+    ],
+    "expected": [
+      { "query": "ca", "latest": 1, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 1, "query": "ca" }, { "id": 2, "query": "cat" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 1, "query": "ca" }], "results": ["cat #2"] },
+      { "query": "cat", "latest": 2, "pending": [], "results": ["cat #2"] }
+    ],
+    "outcomes": { "original": "pass", "text": "pass", "both": "pass" }
+  },
+  {
+    "id": "again",
+    "title": "Search again after Clear",
+    "actions": [
+      { "type": "search", "id": 1, "query": "ca" },
+      { "type": "clear" },
+      { "type": "search", "id": 2, "query": "cat" },
+      { "type": "deliver", "id": 2 },
+      { "type": "deliver", "id": 1 }
+    ],
+    "expected": [
+      { "query": "ca", "latest": 1, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "", "latest": null, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 1, "query": "ca" }, { "id": 2, "query": "cat" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 1, "query": "ca" }], "results": ["cat #2"] },
+      { "query": "cat", "latest": 2, "pending": [], "results": ["cat #2"] }
+    ],
+    "outcomes": { "original": "pass", "text": "pass", "both": "pass" }
+  },
+  {
+    "id": "repeat",
+    "title": "Same query with a new ID",
+    "actions": [
+      { "type": "search", "id": 1, "query": "ca" },
+      { "type": "search", "id": 2, "query": "cat" },
+      { "type": "search", "id": 3, "query": "ca" },
+      { "type": "deliver", "id": 3 },
+      { "type": "deliver", "id": 1 }
+    ],
+    "expected": [
+      { "query": "ca", "latest": 1, "pending": [{ "id": 1, "query": "ca" }], "results": [] },
+      { "query": "cat", "latest": 2, "pending": [{ "id": 1, "query": "ca" }, { "id": 2, "query": "cat" }], "results": [] },
+      { "query": "ca", "latest": 3, "pending": [{ "id": 1, "query": "ca" }, { "id": 2, "query": "cat" }, { "id": 3, "query": "ca" }], "results": [] },
+      { "query": "ca", "latest": 3, "pending": [{ "id": 1, "query": "ca" }, { "id": 2, "query": "cat" }], "results": ["ca #3"] },
+      { "query": "ca", "latest": 3, "pending": [{ "id": 2, "query": "cat" }], "results": ["ca #3"] }
+    ],
+    "outcomes": { "original": "pass", "text": { "step": 5, "path": "results", "value": ["ca #1"] }, "both": "pass" }
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "id": "cleared-search",
+  "revision": 1,
+  "author": {
+    "name": "aaniya22",
+    "url": "https://github.com/aaniya22"
+  },
+  "title": "Cleared search",
+  "difficulty": "Intermediate",
+  "concept": "Cancelled requests",
+  "report": "I cleared the search box, then old results showed up anyway. Why did they come back?",
+  "hints": [
+    "Search ca, press Clear before the reply arrives, then deliver it.",
+    "Look at latest just after Clear. Which request is the app still waiting for?",
+    "An empty latest value means no request is wanted. Accept a reply only when its ID equals latest."
+  ],
+  "causes": [
+    { "id": "cleared", "label": "A reply is accepted after its search was cleared." },
+    { "id": "order", "label": "Any older reply replaces a newer one." },
+    { "id": "clear", "label": "Clear leaves the old results on screen." }
+  ],
+  "cause": "cleared",
+  "reasons": [
+    { "id": "repeat", "label": "An older request with the same text is accepted." },
+    {
+      "id": "strict",
+      "label": "Only the latest request ID can match, so cleared replies are ignored."
+    },
+    { "id": "block", "label": "It blocks searches made after Clear." }
+  ],
+  "target": { "action": "deliver", "fields": ["results"] },
+  "example": "cleared",
+  "debrief": "Clearing a search also cancels interest in its reply. The bug treated an empty latest value as permission to accept anything. Consume every reply from the pending list, but show it only when its ID equals latest. Text alone cannot tell two requests for the same query apart."
+}

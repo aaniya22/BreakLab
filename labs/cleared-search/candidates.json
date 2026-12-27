@@ -1,0 +1,16 @@
+[
+  {
+    "id": "text",
+    "title": "Patch A · Match the query text",
+    "approve": false,
+    "reason": "repeat",
+    "pitfall": "Two requests for ca share their text but not their ID."
+  },
+  {
+    "id": "both",
+    "title": "Patch B · Match text and ID",
+    "approve": true,
+    "reason": "strict",
+    "pitfall": "The text check is redundant because the ID already identifies the request."
+  }
+]
