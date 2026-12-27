@@ -57,6 +57,7 @@ export function Workbench({
     revealHint,
     operate,
     busy,
+    cases: checked,
     stop,
     resolve,
     reset,
@@ -222,13 +223,15 @@ export function Workbench({
     const code = isDev ? p.source : source;
     void execute(async () => {
       const cases = await operate(
-        (_, signal) =>
+        (_, signal, onCase) =>
           suite(
             lab,
             code,
             isDev ? p.accepted : null,
             signal,
             fixture || undefined,
+            undefined,
+            onCase,
           ),
         (rows) =>
           isDev && rows.every((r) => r.passed)
@@ -539,6 +542,16 @@ export function Workbench({
                     </p>
                   )}
             </div>
+            {checked && (
+              <p>
+                <progress
+                  aria-label="Check progress"
+                  value={checked.done}
+                  max={checked.total}
+                />{" "}
+                {checked.done} of {checked.total} cases complete
+              </p>
+            )}
             {busy && (
               <button
                 onClick={() => {

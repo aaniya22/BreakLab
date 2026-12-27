@@ -135,6 +135,7 @@ export async function suite(
   signal: AbortSignal,
   fixtureId?: string,
   runner = run,
+  onCase?: (done: number, total: number) => void,
 ) {
   const cases = lab.fixtures
     .filter((f) => fixtureId === undefined || f.id === fixtureId)
@@ -145,6 +146,9 @@ export async function suite(
       expected,
     }));
   if (!cases.length) throw new Error("Unknown case");
+  const extra = accepted && !fixtureId ? 1 : 0;
+  const total = cases.length + extra;
+  onCase?.(0, total);
   if (accepted && !fixtureId) {
     const { actions } = accepted;
     const expected = await replay(lab, lab.reference, actions, signal, runner);
@@ -169,6 +173,7 @@ export async function suite(
       actual: actual[i],
       expected: expected[i],
     });
+    onCase?.(rows.length, total);
   }
   return rows;
 }

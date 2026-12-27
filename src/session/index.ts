@@ -176,6 +176,7 @@ function controller(lab: Lab, role: Role) {
   let state = {
     progress: load(lab),
     busy: false,
+    cases: null as { done: number; total: number } | null,
     status: "saved" as Status,
     staleDraft: previousDraft(lab),
   };
@@ -191,7 +192,7 @@ function controller(lab: Lab, role: Role) {
     const job = active;
     active = undefined;
     job.abort();
-    publish({ busy: false });
+    publish({ busy: false, cases: null });
   }
   function conflict() {
     stop();
@@ -275,23 +276,29 @@ function controller(lab: Lab, role: Role) {
     });
   }
   async function operate<T>(
-    work: (p: Progress, signal: AbortSignal) => Promise<T>,
+    work: (
+      p: Progress,
+      signal: AbortSignal,
+      onCase: (done: number, total: number) => void,
+    ) => Promise<T>,
     commit?: (value: T, p: Progress) => Partial<Progress>,
   ) {
     if (active) return;
     const job = (active = new AbortController());
     publish({ busy: true });
     try {
-      const result = await work(state.progress, job.signal);
+      const result = await work(state.progress, job.signal, (done, total) => {
+        if (active === job) publish({ cases: { done, total } });
+      });
       if (active !== job) return;
       active = undefined;
-      publish({ busy: false });
+      publish({ busy: false, cases: null });
       if (commit) update(commit(result, state.progress));
       return result;
     } catch (error) {
       if (job.signal.aborted) return;
       active = undefined;
-      publish({ busy: false });
+      publish({ busy: false, cases: null });
       throw error;
     }
   }
